@@ -6,7 +6,7 @@ sidebar_position: 4.7
 
 # Managing QFJ Applications With JMX
 
-QuickFIX/J provides FIX engine monitoring and control using standard Java JMX MBeans. This allows you to inspect session states, modify settings, and trigger commands (like logout) remotely without restarting your application.
+QuickFIX/J provides FIX engine monitoring and control using standard Java JMX MBeans. You can inspect session state, change sequence numbers and manage connectors without restarting the application.
 
 ### QFJ MBeans
 
@@ -32,19 +32,23 @@ acceptor.start();
 jmxExporter.getMBeanServer().unregisterMBean(connectorObjectName);
 ```
 
-By default, the exporter will try to use the platform MBean server. You can also create an exporter for a specific `MBeanServer` created by the application.
+By default, `JmxExporter` uses the platform MBean server when available. You can also supply your own `MBeanServer`. Registration does not start a remote listener. Any JMX connector that already serves that MBean server can expose the newly registered MBeans, subject to its access controls.
+
+For local development, run JConsole under the same operating system account as the application and select the local Java process. This requires no remote JMX port.
 
 ### Accessing JMX MBeans Remotely
 
-To access JMX MBeans from a separate process (for example, a management console), a JMX connector must be used. The easiest way to expose and view the MBeans is to use the `JConsole` or `VisualVM` applications included in the JDK.
+:::warning
+Never disable authentication or TLS for remote JMX in production. A client with administrative access can reset or disconnect FIX sessions, change sequence numbers and stop connectors. Even read-only access can reveal sensitive session settings.
+:::
 
-If you are connecting remotely, you must add standard JVM JMX arguments when running your QuickFIX/J application:
-```bash
--Dcom.sun.management.jmxremote
--Dcom.sun.management.jmxremote.port=9010
--Dcom.sun.management.jmxremote.authenticate=false
--Dcom.sun.management.jmxremote.ssl=false
-```
+Keep remote JMX disabled unless you need it. If you enable it, secure the JVM management agent or your application's JMX connector before accepting connections.
+
+* Authenticate clients and grant only the permissions they need. Use read-only roles for monitoring and reserve write access and operations for trusted administrators.
+* Use TLS for the connection and protect the RMI registry. For the JDK management agent, configure certificates and trust stores on both sides and enable `com.sun.management.jmxremote.registry.ssl` and `com.sun.management.jmxremote.ssl.need.client.auth`.
+* Restrict network access to both the RMI registry and the connector. The JDK agent uses `com.sun.management.jmxremote.port` for the registry and can use a separate port specified by `com.sun.management.jmxremote.rmi.port` for the connector.
+
+See [Oracle's JMX management guide](https://docs.oracle.com/en/java/javase/21/management/monitoring-and-management-using-jmx-technology.html) for authentication, access control and TLS configuration.
 
 ### JMX Notifications
 

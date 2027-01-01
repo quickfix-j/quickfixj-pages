@@ -70,7 +70,7 @@ JmxExporter exporter = new JmxExporter();
 exporter.register(initiator);
 ```
 
-Once registered, you can connect to your application via `JConsole`, `VisualVM`, or Datadog/Prometheus JMX agents to explore the `org.quickfixj` domain. You can monitor attributes like `IncomingSequenceNumber` and `OutgoingSequenceNumber` in real time.
+Use JConsole or VisualVM to explore the `org.quickfixj` domain and monitor session attributes such as `NextSenderMsgSeqNum` and `NextTargetMsgSeqNum`. These MBeans also allow administrative operations. Review the [remote JMX security guidance](./jmx.md#accessing-jmx-mbeans-remotely) before enabling remote access.
 
 ## Dynamic Sessions
 
